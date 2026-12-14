@@ -464,6 +464,11 @@ the quantized GPU kernels are ALU-bound too (Vulkan/GL 4.0–4.8 tok/s for every
 - Auto mode that benchmarks backends and picks the fastest
 - More architectures behind the same `Model` interface
 
+## Contributors
+
+- [@AurielSolaris](https://github.com/AurielSolaris) — Created and maintains NekoChat.
+- [@LinuxKernel44](https://github.com/LinuxKernel44) — Added [text selection and a copy button for chat messages](https://github.com/AurielSolaris/NekoChat/pull/2).
+
 ## License
 
 Copyright (C) 2026 AurielSolaris
