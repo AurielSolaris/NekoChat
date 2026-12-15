@@ -466,22 +466,14 @@ the quantized GPU kernels are ALU-bound too (Vulkan/GL 4.0–4.8 tok/s for every
 
 ## Code contributors
 
-- [@AurielSolaris](https://github.com/AurielSolaris) — Built the Android app and on-device inference engine.
-- [@LinuxKernel44](https://github.com/LinuxKernel44) — Added [text selection and a copy button for chat messages](https://github.com/AurielSolaris/NekoChat/pull/2).
-
-## Contributors
-
-Thanks to everyone who tested NekoChat, suggested features, and shared feedback.
-
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
 <!-- markdownlint-disable -->
 <table>
   <tbody>
     <tr>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/LinuxKernel44"><img src="https://github.com/LinuxKernel44.png?size=72" width="72px" height="72px" alt="LinuxKernel44"/><br /><sub><b>LinuxKernel44</b></sub></a><br /><a href="https://github.com/AurielSolaris/NekoChat/pull/2" title="Tests">⚠️</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/slavanap"><img src="https://github.com/slavanap.png?size=72" width="72px" height="72px" alt="slavanap"/><br /><sub><b>slavanap</b></sub></a><br /><a href="https://github.com/AurielSolaris/NekoChat/issues/1" title="Ideas, Planning, & Feedback">🤔</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/AravG-pixel"><img src="https://github.com/AravG-pixel.png?size=72" width="72px" height="72px" alt="AravG-pixel"/><br /><sub><b>AravG-pixel</b></sub></a><br /><a href="https://github.com/AurielSolaris/NekoChat/issues/4" title="User feedback">💬</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/AurielSolaris"><img src="https://github.com/AurielSolaris.png?size=72" width="72px" height="72px" alt="AurielSolaris"/><br /><sub><b>AurielSolaris</b></sub></a><br /><a href="https://github.com/AurielSolaris/NekoChat/commits?author=AurielSolaris" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/LinuxKernel44"><img src="https://github.com/LinuxKernel44.png?size=72" width="72px" height="72px" alt="LinuxKernel44"/><br /><sub><b>LinuxKernel44</b></sub></a><br /><a href="https://github.com/AurielSolaris/NekoChat/commits?author=LinuxKernel44" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>
@@ -490,6 +482,12 @@ Thanks to everyone who tested NekoChat, suggested features, and shared feedback.
 <!-- prettier-ignore-end -->
 
 <!-- ALL-CONTRIBUTORS-LIST:END -->
+
+## Contributors
+
+- [@LinuxKernel44](https://github.com/LinuxKernel44) — Tested [text selection and copying](https://github.com/AurielSolaris/NekoChat/pull/2) on Android.
+- [@slavanap](https://github.com/slavanap) — Suggested [copying chat messages](https://github.com/AurielSolaris/NekoChat/issues/1).
+- [@AravG-pixel](https://github.com/AravG-pixel) — Raised [the question of how to delete old models](https://github.com/AurielSolaris/NekoChat/issues/4).
 
 ## License
 
