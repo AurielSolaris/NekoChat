@@ -23,8 +23,8 @@ android {
         applicationId = "app.auriel.realm.nekochat"
         minSdk = 21 // lowest level Jetpack Compose supports
         targetSdk = 36 // Android 16
-        versionCode = 4
-        versionName = "0.2.0"
+        versionCode = 5
+        versionName = "0.2.1"
         ndk { abiFilters += listOf("arm64-v8a") }
         externalNativeBuild {
             cmake {

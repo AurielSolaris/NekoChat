@@ -1,0 +1,1 @@
+Long-press a message to select part of its text, or tap the copy button below it to copy the entire message. Both options work for your messages and assistant replies.

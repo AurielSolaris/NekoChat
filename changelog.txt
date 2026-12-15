@@ -1,8 +1,10 @@
 NekoChat changelog
 ==================
 
-Unreleased
-----------
+0.2.1 (2026-12-15)
+------------------
+
+- Long-press a message to select part of its text, or tap the copy button below it to copy the entire message. Both options work for your messages and assistant replies. Thanks to @LinuxKernel44 for PR #2.
 
 - License stated as GPL-3.0-or-later: SPDX headers in every source file, the GPL notice in the
   README, and the About page says "version 3 or (at your option) any later version".

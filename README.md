@@ -508,6 +508,11 @@ runs as a separate program; the license texts of aria2 and each of those librari
 
 Full history: [`changelog.txt`](changelog.txt).
 
+### 0.2.1 (2026-12-15)
+
+- Long-press a message to select part of its text, or tap the copy button below it to copy the entire message. Both options work for your messages and assistant replies.
+- Clarified the GPL-3.0-or-later license on the About screen.
+
 ### 0.2.0 (2026-10-08)
 
 - New: **IBM Granite 4.0-H** (350M, 1B) on the CPU, matching transformers exactly; one-tap downloads.
