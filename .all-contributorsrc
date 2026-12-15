@@ -1,0 +1,56 @@
+{
+  "projectName": "NekoChat",
+  "projectOwner": "AurielSolaris",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": [
+    "README.md"
+  ],
+  "imageSize": 72,
+  "commit": false,
+  "contributorsPerLine": 7,
+  "types": {
+    "feedback": {
+      "symbol": "💬",
+      "description": "User feedback"
+    }
+  },
+  "contributors": [
+    {
+      "login": "LinuxKernel44",
+      "name": "LinuxKernel44",
+      "avatar_url": "https://github.com/LinuxKernel44.png",
+      "profile": "https://github.com/LinuxKernel44",
+      "contributions": [
+        {
+          "type": "test",
+          "url": "https://github.com/AurielSolaris/NekoChat/pull/2"
+        }
+      ]
+    },
+    {
+      "login": "slavanap",
+      "name": "slavanap",
+      "avatar_url": "https://github.com/slavanap.png",
+      "profile": "https://github.com/slavanap",
+      "contributions": [
+        {
+          "type": "ideas",
+          "url": "https://github.com/AurielSolaris/NekoChat/issues/1"
+        }
+      ]
+    },
+    {
+      "login": "AravG-pixel",
+      "name": "AravG-pixel",
+      "avatar_url": "https://github.com/AravG-pixel.png",
+      "profile": "https://github.com/AravG-pixel",
+      "contributions": [
+        {
+          "type": "feedback",
+          "url": "https://github.com/AurielSolaris/NekoChat/issues/4"
+        }
+      ]
+    }
+  ]
+}
