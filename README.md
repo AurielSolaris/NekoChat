@@ -15,8 +15,8 @@
 </p>
 
 <p align="center">
-  <a href="https://f-droid.org/packages/app.auriel.realm.nekochat/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get NekoChat on F-Droid" height="80"></a>
-  <a href="https://ko-fi.com/aurielsolaris"><img src="https://storage.ko-fi.com/cdn/kofi2.png?v=3" alt="Support NekoChat on Ko-fi" height="48"></a>
+  <a href="https://f-droid.org/packages/app.auriel.realm.nekochat/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get NekoChat on F-Droid" height="80" align="middle"></a>
+  <a href="https://ko-fi.com/aurielsolaris"><img src="https://storage.ko-fi.com/cdn/kofi2.png?v=3" alt="Support NekoChat on Ko-fi" height="54" align="middle"></a>
 </p>
 
 <table align="center">
