@@ -14,6 +14,11 @@
   <sub>Kotlin · Jetpack Compose · Room · JNI · C++17 · Vulkan · OpenGL ES 3.1 · NEON · aria2</sub>
 </p>
 
+<p align="center">
+  <a href="https://f-droid.org/packages/app.auriel.realm.nekochat/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get NekoChat on F-Droid" height="80"></a>
+  <a href="https://ko-fi.com/aurielsolaris"><img src="https://storage.ko-fi.com/cdn/kofi2.png?v=3" alt="Support NekoChat on Ko-fi" height="48"></a>
+</p>
+
 <table align="center">
   <tr>
     <td align="center"><img src="docs/screenshots/2-chats.png" alt="Chats list" width="200"><br><sub><b>Chats</b>: home screen</sub></td>
@@ -338,6 +343,8 @@ then offers only the Fetch downloader.
 
 ### F-Droid
 
+[Download NekoChat from F-Droid](https://f-droid.org/packages/app.auriel.realm.nekochat/).
+
 The store listing (title, descriptions, icon, screenshots, per-version changelogs) lives in
 `fastlane/metadata/android/en-US/`. The APK carries no Google dependency-metadata block, and a
 recipe can delete the committed `libaria2c.so` and rebuild it with `tools/build-aria2.sh`.
@@ -463,6 +470,10 @@ the quantized GPU kernels are ALU-bound too (Vulkan/GL 4.0–4.8 tok/s for every
 - Optional thinking mode for Qwen3
 - Auto mode that benchmarks backends and picks the fastest
 - More architectures behind the same `Model` interface
+
+## Support NekoChat
+
+If you enjoy NekoChat, you can [buy me a coffee on Ko-fi](https://ko-fi.com/aurielsolaris). Every contribution helps me spend more time building and maintaining the app.
 
 ## Code contributors
 
