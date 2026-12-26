@@ -78,6 +78,9 @@ public:
     virtual int resumeFrom(int pos) { return pos; }
     virtual void saveRestorePoint(int /*pos*/) {}
 
+    // A rolling-context model reprocesses this many trailing tokens when its window fills.
+    virtual int retainedContextOnFull() const { return 0; }
+
     const ModelShape& shape() const { return shape_; }
     int contextLength() const { return shape_.context; }
     std::string backendName() const { return gpu_ ? gpu_->name() : "CPU"; }
@@ -86,7 +89,7 @@ public:
     int64_t parameterCount() const { return params_; }
     const std::string& checkpointFormat() const { return format_; }
     // Precision the weights are stored in, e.g. "FP8" ("FP8 + FP16" when some matrices could not be quantized).
-    std::string weightsLabel() const;
+    virtual std::string weightsLabel() const;
     WeightFormat weightFormat() const { return weights_; }
     MemoryStats memory(int cachedTokens) const;
 

@@ -68,6 +68,7 @@ private val SUGGESTIONS = listOf(
     Suggestion("Qwen3 0.6B", "Qwen/Qwen3-0.6B", "Chat model · follows instructions · 1.4 GB"),
     Suggestion("Granite 4.0-H 350M", "ibm-granite/granite-4.0-h-350m", "IBM chat model · small and quick · 690 MB"),
     Suggestion("Granite 4.0-H 1B", "ibm-granite/granite-4.0-h-1b", "IBM chat model · smarter, slower · 2.9 GB"),
+    Suggestion("Daughter (EIM1)", "Sauers/daughter-eim1", "Chinese poetry completion · 2.6 MB"),
     Suggestion("GPT-2", "openai-community/gpt2", "Classic text model · fastest · 548 MB"),
 )
 

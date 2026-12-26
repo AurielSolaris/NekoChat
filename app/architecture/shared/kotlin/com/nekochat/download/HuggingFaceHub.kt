@@ -25,14 +25,16 @@ object HuggingFaceHub {
         "$BASE/$repo/resolve/main/" + path.split('/').joinToString("/") { Uri.encode(it) }
 
     /** Config + tokenizer files and the weights the native loader will use (mirrors its choice). */
-    fun modelFiles(repo: String): List<RepoFile> {
+    fun modelFiles(repo: String, architecture: String): List<RepoFile> {
         val arr = JSONArray(get("$BASE/api/models/$repo/tree/main"))
         val files = (0 until arr.length()).map { arr.getJSONObject(it) }
             .filter { it.optString("type") == "file" && '/' !in it.optString("path") }
             .map { RepoFile(it.getString("path"), it.optLong("size")) }
         val names = files.map { it.path }.toSet()
         if ("config.json" !in names) throw DownloadException("This repository has no config.json, so it isn't a model NekoChat can run.")
-        if ("tokenizer.json" !in names && !("vocab.json" in names && "merges.txt" in names)) {
+        val hasTokenizer = architecture == "daughter" || "tokenizer.json" in names ||
+            ("vocab.json" in names && "merges.txt" in names)
+        if (!hasTokenizer) {
             throw DownloadException("This repository has no tokenizer files.")
         }
         val safetensors = files.filter { it.path.endsWith(".safetensors") }

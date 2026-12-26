@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(SHARED_DIR ${CMAKE_CURRENT_SOURCE_DIR}/shared/cpp)
+set(DAUGHTER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/daughter/cpp)
 set(GPT2_DIR ${CMAKE_CURRENT_SOURCE_DIR}/gpt2/cpp)
 set(QWEN3_DIR ${CMAKE_CURRENT_SOURCE_DIR}/qwen3/cpp)
 set(GRANITE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/granite/cpp)
@@ -87,6 +88,7 @@ add_library(neko_core STATIC
     ${SHARED_DIR}/gpu/compute.cpp
     ${SHARED_DIR}/gpu/vk_compute.cpp
     ${SHARED_DIR}/gpu/gl_compute.cpp
+    ${DAUGHTER_DIR}/daughter_model.cpp
     ${GPT2_DIR}/gpt2_model.cpp
     ${QWEN3_DIR}/qwen3_model.cpp
     ${GRANITE_DIR}/granite_model.cpp
@@ -94,7 +96,7 @@ add_library(neko_core STATIC
     ${KOKORO_DIR}/kokoro_model.cpp
     ${KOKORO_DIR}/kokoro_g2p.cpp
 )
-target_include_directories(neko_core PUBLIC ${SHARED_DIR} ${GPT2_DIR} ${QWEN3_DIR} ${GRANITE_DIR} ${GRANITE_SPEECH_DIR} ${KOKORO_DIR} ${GEN_DIR})
+target_include_directories(neko_core PUBLIC ${SHARED_DIR} ${DAUGHTER_DIR} ${GPT2_DIR} ${QWEN3_DIR} ${GRANITE_DIR} ${GRANITE_SPEECH_DIR} ${KOKORO_DIR} ${GEN_DIR})
 # Inference must be optimised even in debug APKs.
 target_compile_options(neko_core PRIVATE -O3 -Wall -Wno-unused-function)
 target_link_libraries(neko_core PUBLIC log EGL GLESv3 dl)

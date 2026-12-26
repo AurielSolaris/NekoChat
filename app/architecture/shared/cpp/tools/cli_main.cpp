@@ -402,7 +402,7 @@ int main(int argc, char** argv) {
         if (bisect) {
             // Runs the CPU and the selected GPU backend layer by layer and reports where they diverge.
             std::string type = readModelType(dir);
-            BpeTokenizer tk;
+            Tokenizer tk;
             tk.load(dir, preTokenizerFor(type));
             auto ids = tk.encode(prompt);
             LoadOptions cpuOpt = opt;
@@ -442,7 +442,7 @@ int main(int argc, char** argv) {
         }
         if (!klFile.empty()) {
             std::string type = readModelType(dir);
-            BpeTokenizer tk;
+            Tokenizer tk;
             tk.load(dir, preTokenizerFor(type));
             std::ifstream f(klFile, std::ios::binary);
             std::stringstream ss;

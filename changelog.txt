@@ -1,6 +1,13 @@
 NekoChat changelog
 ==================
 
+0.2.2 (2026-12-26)
+------------------
+
+- Added Daughter (EIM1), a 2.6 MB Chinese poetry checkpoint that runs in FP32 on the CPU.
+  Download it from Settings → Download models or import its config and weights from a folder.
+- Enter a Chinese prefix to continue a poem. Generation uses a rolling 128-character window.
+
 0.2.1 (2026-12-15)
 ------------------
 

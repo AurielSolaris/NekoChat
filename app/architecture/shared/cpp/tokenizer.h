@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 AurielSolaris
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Byte-level BPE tokenizer (vocab.json + merges.txt, or HF tokenizer.json) for GPT-2, Qwen2/Qwen3 and cl100k-style
-// (Granite 4) vocabularies.
+// Byte-level BPE for GPT-2, Qwen3 and Granite 4, or a Unicode character vocabulary for Daughter.
 #pragma once
 
 #include <string>
@@ -13,16 +12,17 @@ namespace neko {
 
 // The regex that splits text into words before BPE; it is the only difference between the families.
 // Cl100k is Qwen2's pattern with digits grouped up to three (\p{N}{1,3}).
-enum class PreTokenizer { Gpt2, Qwen2, Cl100k };
+enum class PreTokenizer { Gpt2, Qwen2, Cl100k, Character };
 
 // The pre-tokenizer a config.json model_type uses.
 inline PreTokenizer preTokenizerFor(const std::string& modelType) {
     if (modelType == "qwen3") return PreTokenizer::Qwen2;
     if (modelType == "granitemoehybrid") return PreTokenizer::Cl100k;
+    if (modelType == "daughter") return PreTokenizer::Character;
     return PreTokenizer::Gpt2;
 }
 
-class BpeTokenizer {
+class Tokenizer {
 public:
     void load(const std::string& modelDir, PreTokenizer style = PreTokenizer::Gpt2);
 

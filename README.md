@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Private, on-device AI chat for Android.</b><br>
-  GPT-2, Qwen3 and Granite 4.0-H models from <code>.safetensors</code> or <code>.pt</code>, on a custom C++ engine running on Vulkan, OpenGL ES or the CPU.
+  GPT-2, Qwen3, Granite 4.0-H and Daughter models from <code>.safetensors</code> or <code>.pt</code>, on a custom C++ engine running on Vulkan, OpenGL ES or the CPU.
 </p>
 
 <p align="center">
@@ -68,7 +68,8 @@ framework dependencies. It uses Vulkan, OpenGL ES or the CPU, whichever the devi
 - **ABI:** arm64-v8a
 - **Supported architectures:** GPT-2 (`model_type: gpt2`, all sizes and fine-tunes) and Qwen3 dense
   models (`model_type: qwen3`, e.g. Qwen3-0.6B / 1.7B / 4B) and IBM Granite 4.0-H dense hybrids
-  (`model_type: granitemoehybrid` without experts: granite-4.0-h-350m, granite-4.0-h-1b; CPU only)
+  (`model_type: granitemoehybrid` without experts: granite-4.0-h-350m, granite-4.0-h-1b; CPU only),
+  plus [Daughter (EIM1)](https://huggingface.co/Sauers/daughter-eim1) for Chinese poetry completion (FP32 on CPU)
 - **License:** [GPL-3.0-or-later](LICENSE)
 - **Branding & UI rules:** [`app/branding/BRANDING+UI.md`](app/branding/BRANDING+UI.md)
 
@@ -80,9 +81,8 @@ framework dependencies. It uses Vulkan, OpenGL ES or the CPU, whichever the devi
 - **Models folder chosen with the system folder picker.** NekoChat keeps read access to that one
   folder and rescans it every 3 s, so new model subfolders appear on their own.
 - **Model downloads from Hugging Face** (*Settings → Download models*): one-tap Qwen3-0.6B,
-  Granite 4.0-H 350M / 1B and GPT-2, or any `owner/model` repo. Only GPT-2, Qwen3 and Granite 4.0-H
-  models are accepted: the repo's
-  `config.json` is checked before anything is downloaded. Choose the downloader in Settings:
+  Granite 4.0-H 350M / 1B, GPT-2 and Daughter, or enter an `owner/model` repo.
+  NekoChat checks the repo's `config.json` for compatibility before downloading the weights. Choose the downloader in Settings:
   **aria2 (multi-thread)**, **aria2 (single-thread)** or **Fetch (single-thread)**. All of them
   resume where they stopped and show a progress notification.
 - **Multiple chats**, stored in a Room database together with every preference.
@@ -134,9 +134,9 @@ file is complete, so a half-downloaded model can never be selected.
 
    | File | Required |
    |------|----------|
-   | `config.json` | yes (`"model_type": "gpt2"` or `"qwen3"`) |
+   | `config.json` | yes (see supported architectures above) |
    | `model.safetensors` (sharded `*.safetensors` also work) **or** `model.pt` / `pytorch_model.bin` / `*.pth` | yes |
-   | `vocab.json` + `merges.txt`, **or** `tokenizer.json` | yes |
+   | `vocab.json` + `merges.txt`, **or** `tokenizer.json` | yes, except for Daughter, whose vocabulary is in `config.json` |
 
 2. Put those folders inside one parent folder, e.g. `Internal storage/NekoModels/qwen3-0.6b/`.
 3. In NekoChat tap **Choose folder** (setup or Settings), then pick the parent folder (`NekoModels`).
@@ -538,6 +538,10 @@ runs as a separate program; the license texts of aria2 and each of those librari
 ## Changelog
 
 Full history: [`changelog.txt`](changelog.txt).
+
+### 0.2.2 (2026-12-26)
+
+- Added Daughter (EIM1), a 2.6 MB Chinese poetry model. Download it from **Settings → Download models**, then send a Chinese prefix such as `今夜的月` to continue the poem.
 
 ### 0.2.1 (2026-12-15)
 

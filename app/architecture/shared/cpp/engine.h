@@ -31,7 +31,7 @@ public:
     Engine(const std::string& modelDir, const LoadOptions& opt, const ProgressFn& progress);
 
     std::vector<int> tokenize(const std::string& text) const { return tokenizer_.encode(text); }
-    const BpeTokenizer& tokenizer() const { return tokenizer_; }
+    const Tokenizer& tokenizer() const { return tokenizer_; }
 
     // onText receives complete UTF-8 fragments; return false to stop.
     GenerateStats generate(const std::vector<int>& prompt, int maxNewTokens, const SamplingParams& sp,
@@ -52,7 +52,7 @@ private:
         cachedCount_.store(int(n), std::memory_order_relaxed);
     }
 
-    BpeTokenizer tokenizer_;
+    Tokenizer tokenizer_;
     std::unique_ptr<Model> model_;
     std::vector<int> stopIds_;  // end-of-text / end-of-turn tokens
     std::vector<int> cached_;   // tokens whose K/V are resident in the cache, in order

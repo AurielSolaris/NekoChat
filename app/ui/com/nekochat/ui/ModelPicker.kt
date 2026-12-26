@@ -141,6 +141,7 @@ fun architectureLabel(arch: String): String = when (arch) {
     "gpt2" -> "GPT-2"
     "qwen3" -> "Qwen3"
     "granitemoehybrid" -> "Granite 4.0-H"
+    "daughter" -> "Daughter (EIM1)"
     else -> arch.uppercase()
 }
 

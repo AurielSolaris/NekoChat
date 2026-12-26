@@ -8,6 +8,7 @@
 #include <algorithm>
 
 #include "common.h"
+#include "daughter_model.h"
 #include "gpt2_model.h"
 #include "granite_model.h"
 #include "json.h"
@@ -18,7 +19,7 @@ namespace neko {
 
 std::string Model::deviceName() const {
     if (gpu_) return gpu_->deviceName();
-    return "NEON x" + std::to_string(pool_->size());
+    return pool_ ? "NEON x" + std::to_string(pool_->size()) : "CPU";
 }
 
 std::string Model::weightsLabel() const {
@@ -181,7 +182,7 @@ std::string readModelType(const std::string& dir) {
         if (starts_with(a.str(), "Qwen3")) return "qwen3";
         if (starts_with(a.str(), "GraniteMoeHybrid")) return "granitemoehybrid";
     }
-    return "unknown";
+    return isDaughterConfig(c) ? "daughter" : "unknown";
 }
 
 std::unique_ptr<Model> loadModel(const std::string& type, const std::string& dir, const LoadOptions& opt,
@@ -189,7 +190,8 @@ std::unique_ptr<Model> loadModel(const std::string& type, const std::string& dir
     if (type == "gpt2") return std::make_unique<Gpt2Model>(dir, opt, progress);
     if (type == "qwen3") return std::make_unique<Qwen3Model>(dir, opt, progress);
     if (type == "granitemoehybrid") return std::make_unique<GraniteModel>(dir, opt, progress);
-    fail("unsupported architecture '" + type + "' (NekoChat runs GPT-2, Qwen3 and Granite 4.0-H models)");
+    if (type == "daughter") return std::make_unique<DaughterModel>(dir, opt, progress);
+    fail("unsupported architecture '" + type + "' (NekoChat runs GPT-2, Qwen3, Granite 4.0-H and Daughter models)");
 }
 
 }  // namespace neko

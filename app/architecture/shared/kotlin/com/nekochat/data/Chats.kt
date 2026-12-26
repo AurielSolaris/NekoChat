@@ -36,6 +36,9 @@ data class ChatSettings(
 
         /** ReALM's own chat defaults (temperature 0.8, top-k 40, up to 256 tokens; no top-p, no repeat penalty). */
         val REALM = ChatSettings(topP = 1f, repeatPenalty = 1f, maxNewTokens = 256)
+
+        /** The Daughter poetry sampler's defaults. */
+        val DAUGHTER = ChatSettings(temperature = 0.85f, topK = 0, topP = 1f, repeatPenalty = 1f, maxNewTokens = 80)
     }
 }
 

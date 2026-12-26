@@ -11,6 +11,7 @@ import com.nekochat.data.DownloadDao
 import com.nekochat.data.DownloadEntity
 import com.nekochat.data.NekoDatabase
 import com.nekochat.engine.SUPPORTED_FAMILIES
+import com.nekochat.engine.modelArchitecture
 import com.nekochat.engine.unsupportedReason
 import com.nekochat.engine.appModelsDir
 import com.nekochat.speech.DictationFiles
@@ -110,11 +111,11 @@ class HubDownloadService(private val context: Context) : ModelDownloadService {
                     DownloadKind.Dictation -> HuggingFaceHub.dictationFiles(id, DictationFiles.FILES)
                     DownloadKind.Model -> {
                         val config = HuggingFaceHub.config(id)
+                        val arch = modelArchitecture(config)
                         unsupportedReason(config)?.let { why ->
-                            val arch = config.optString("model_type", "unknown")
                             throw DownloadException("$why. This is a \"$arch\" model; NekoChat runs $SUPPORTED_FAMILIES models.")
                         }
-                        HuggingFaceHub.modelFiles(id)
+                        HuggingFaceHub.modelFiles(id, arch)
                     }
                 }
                 val task = Task(id, uniqueFolderName(id.substringAfterLast('/')), files, System.currentTimeMillis(), engine, kind)

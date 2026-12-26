@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.nekochat.daughter.DaughterChatFormat
 import com.nekochat.data.ChatMessage
 import com.nekochat.data.ChatSettings
 import com.nekochat.data.Conversation
@@ -586,9 +587,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             openChat(it.id)
             return
         }
-        // New chats inherit the most recent chat's settings, so tuning carries over; ReALM chats start
-        // from ReALM's own sampling defaults.
-        val settings = if (realmLoaded) ChatSettings.REALM else chats.firstOrNull()?.settings ?: ChatSettings()
+        // Models with their own sampler defaults use them for new chats.
+        val settings = modelDefaultSettings ?: chats.firstOrNull()?.settings ?: ChatSettings()
         val c = Conversation(nextId++, "New chat", System.currentTimeMillis(), settings, emptyList())
         chats.add(0, c)
         persist(c)
@@ -672,17 +672,22 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             ready?.realm != null -> RealmChatFormat
             ready?.info?.architecture == "qwen3" -> Qwen3ChatFormat
             ready?.info?.architecture == "granitemoehybrid" -> GraniteChatFormat
+            ready?.info?.architecture == "daughter" -> DaughterChatFormat
             else -> Gpt2ChatFormat
         }
     }
 
-    private val realmLoaded: Boolean get() = (_load.value as? LoadState.Ready)?.realm != null
+    private val modelDefaultSettings: ChatSettings?
+        get() = when (chatFormat()) {
+            RealmChatFormat -> ChatSettings.REALM
+            DaughterChatFormat -> ChatSettings.DAUGHTER
+            else -> null
+        }
 
     /** False for formats (ReALM) that ignore the persona text. */
     val usesPersona: Boolean get() = chatFormat().usesPersona
 
-    /** Defaults for the loaded model: ReALM's own sampling for ReALM checkpoints. */
-    val defaultSettings: ChatSettings get() = if (realmLoaded) ChatSettings.REALM else ChatSettings()
+    val defaultSettings: ChatSettings get() = modelDefaultSettings ?: ChatSettings()
 
     fun resetSettings() = updateSettings { defaultSettings }
 
@@ -799,6 +804,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         turns += ChatTurn(pendingUser ?: "", null)
+        if (format === DaughterChatFormat) {
+            // The native engine applies Daughter's rolling window to the full prefix.
+            return engine.tokenize(format.build(username, chat.settings.persona, turns))
+        }
         val ctx = engine.contextLength()
         format.contextTokens?.let { window ->
             // Token-stream models: keep the newest tokens, wherever that cuts.

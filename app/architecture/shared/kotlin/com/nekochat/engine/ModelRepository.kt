@@ -89,18 +89,33 @@ interface ModelSource {
 }
 
 /** config.json "model_type" values the native engine can run. */
-val SUPPORTED_ARCHITECTURES = setOf("gpt2", "qwen3", "granitemoehybrid")
+val SUPPORTED_ARCHITECTURES = setOf("gpt2", "qwen3", "granitemoehybrid", "daughter")
 
 /** Human-readable names of the supported families, for messages. */
-const val SUPPORTED_FAMILIES = "GPT-2, Qwen3 and Granite 4.0-H"
+const val SUPPORTED_FAMILIES = "GPT-2, Qwen3, Granite 4.0-H and Daughter"
+
+/** Recognizes the EIM1 config, which stores the character vocabulary inline and has no model_type. */
+private fun isDaughterConfig(config: JSONObject): Boolean {
+    val shape = config.optJSONObject("config") ?: return false
+    val vocab = config.optJSONArray("vocab") ?: return false
+    return config.optString("model_type").isEmpty() &&
+        shape.optDouble("vocab") == 384.0 && shape.optDouble("width") == 128.0 &&
+        shape.optDouble("period") == 128.0 && shape.optDouble("heads") == 2.0 &&
+        shape.optDouble("layers") == 2.0 && vocab.length() == 384 &&
+        vocab.optString(0) == "~" && vocab.optString(1) == "＊"
+}
+
+fun modelArchitecture(config: JSONObject): String =
+    config.optString("model_type").ifEmpty { if (isDaughterConfig(config)) "daughter" else "unknown" }
 
 /**
  * Why the native engine can't run a model with this config.json, or null when it can. Granite's
  * "granitemoehybrid" type also covers mixture-of-experts models (4.0-H Tiny/Small) that it can't run yet.
  */
 fun unsupportedReason(config: JSONObject): String? {
-    val type = config.optString("model_type", "unknown")
+    val type = modelArchitecture(config)
     return when {
+        type == "daughter" && !isDaughterConfig(config) -> "Invalid Daughter model config"
         type !in SUPPORTED_ARCHITECTURES -> "Architecture \"$type\" isn't supported yet"
         type == "granitemoehybrid" && config.optInt("num_local_experts", 0) > 0 ->
             "Granite mixture-of-experts models aren't supported yet"
@@ -131,10 +146,11 @@ private fun describe(
     // Mirrors the native loader: every safetensors shard, otherwise the first PyTorch file.
     val used = safetensors.ifEmpty { checkpoints.take(1) }
     val config = if ("config.json" in files) runCatching { JSONObject(readText("config.json") ?: "{}") }.getOrNull() else null
-    val architecture = config?.optString("model_type", "unknown") ?: "unknown"
+    val architecture = config?.let(::modelArchitecture) ?: "unknown"
     val unsupported = unsupportedReason(config ?: JSONObject())
     val realm = if (RealmMarker.FILE in files) runCatching { readText(RealmMarker.FILE) }.getOrNull()?.let(RealmMarker::parse) else null
-    val hasTokenizer = "tokenizer.json" in files || ("vocab.json" in files && "merges.txt" in files)
+    val hasTokenizer = architecture == "daughter" || "tokenizer.json" in files ||
+        ("vocab.json" in files && "merges.txt" in files)
     val problem = when {
         "config.json" !in files -> "Missing config.json"
         checkpoints.isEmpty() -> "No .safetensors or .pt weights"

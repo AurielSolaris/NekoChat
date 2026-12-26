@@ -147,8 +147,21 @@ size_t matchQwen2(const std::vector<uint32_t>& c, size_t i, size_t maxDigits) {
 
 }  // namespace
 
-void BpeTokenizer::load(const std::string& dir, PreTokenizer style) {
+void Tokenizer::load(const std::string& dir, PreTokenizer style) {
     style_ = style;
+    if (style_ == PreTokenizer::Character) {
+        const Json config = Json::parseFile(dir + "/config.json");
+        for (const auto& entry : config["vocab"].items()) {
+            const auto& ch = entry.str();
+            size_t end = 0;
+            if (ch.empty()) fail("Empty entry in character vocabulary");
+            nextCp(ch, end);
+            if (end != ch.size() || !vocab_.emplace(ch, int(idToBytes_.size())).second)
+                fail("Invalid entry in character vocabulary");
+            idToBytes_.push_back(ch);
+        }
+        return;
+    }
     // bytes_to_unicode() from the original GPT-2 encoder.
     std::vector<int> bs;
     for (int b = '!'; b <= '~'; b++) bs.push_back(b);
@@ -193,7 +206,7 @@ void BpeTokenizer::load(const std::string& dir, PreTokenizer style) {
     finalize();
 }
 
-void BpeTokenizer::finalize() {
+void Tokenizer::finalize() {
     std::unordered_map<std::string, int> unicodeToByte;
     for (int b = 0; b < 256; b++) unicodeToByte[byteToUnicode_[b]] = b;
     int maxId = 0;
@@ -222,27 +235,37 @@ void BpeTokenizer::finalize() {
     std::sort(special_.begin(), special_.end(), [](auto& a, auto& b) { return a.first.size() > b.first.size(); });
 }
 
-int BpeTokenizer::tokenId(const std::string& text) const {
+int Tokenizer::tokenId(const std::string& text) const {
     for (auto& s : special_)
         if (s.first == text) return s.second;
     auto it = vocab_.find(text);
     return it != vocab_.end() ? it->second : -1;
 }
 
-const std::string& BpeTokenizer::tokenBytes(int id) const {
+const std::string& Tokenizer::tokenBytes(int id) const {
     static const std::string empty;
     if (id < 0 || size_t(id) >= idToBytes_.size()) return empty;
     return idToBytes_[size_t(id)];
 }
 
-std::string BpeTokenizer::decode(const std::vector<int>& ids) const {
+std::string Tokenizer::decode(const std::vector<int>& ids) const {
     std::string out;
     for (int id : ids) out += tokenBytes(id);
     return out;
 }
 
-std::vector<int> BpeTokenizer::encode(const std::string& text) const {
+std::vector<int> Tokenizer::encode(const std::string& text) const {
     std::vector<int> out;
+    if (style_ == PreTokenizer::Character) {
+        for (size_t start = 0; start < text.size();) {
+            size_t end = start;
+            nextCp(text, end);
+            int id = tokenId(text.substr(start, end - start));
+            out.push_back(id >= 0 ? id : 1);  // Daughter's unknown character.
+            start = end;
+        }
+        return out;
+    }
     size_t start = 0;
     while (start < text.size()) {
         // Find the earliest special token occurrence.
@@ -261,7 +284,7 @@ std::vector<int> BpeTokenizer::encode(const std::string& text) const {
 }
 
 // Splits text with the hand-written equivalent of the pre-tokenizer regex, then BPE-encodes each piece.
-void BpeTokenizer::encodeOrdinary(const std::string& text, std::vector<int>& out) const {
+void Tokenizer::encodeOrdinary(const std::string& text, std::vector<int>& out) const {
     std::vector<uint32_t> cps;
     std::vector<size_t> offs;  // byte offset of each code point, plus end
     for (size_t i = 0; i < text.size();) {
@@ -277,7 +300,7 @@ void BpeTokenizer::encodeOrdinary(const std::string& text, std::vector<int>& out
     }
 }
 
-void BpeTokenizer::encodeWord(const std::string& word, std::vector<int>& out) const {
+void Tokenizer::encodeWord(const std::string& word, std::vector<int>& out) const {
     auto cached = cache_.find(word);
     if (cached != cache_.end()) {
         out.insert(out.end(), cached->second.begin(), cached->second.end());

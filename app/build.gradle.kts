@@ -23,8 +23,8 @@ android {
         applicationId = "app.auriel.realm.nekochat"
         minSdk = 21 // lowest level Jetpack Compose supports
         targetSdk = 36 // Android 16
-        versionCode = 5
-        versionName = "0.2.1"
+        versionCode = 6
+        versionName = "0.2.2"
         ndk { abiFilters += listOf("arm64-v8a") }
         externalNativeBuild {
             cmake {
@@ -35,11 +35,11 @@ android {
     }
 
     // Project layout: app/ui (Compose UI), app/architecture/shared (engine core + Kotlin bindings),
-    // app/architecture/gpt2, qwen3 and granite (per-architecture code).
+    // app/architecture/<model> (per-architecture code).
     sourceSets {
         getByName("main") {
             java.srcDirs("ui", "architecture/shared/kotlin", "architecture/gpt2/kotlin", "architecture/qwen3/kotlin",
-                "architecture/granite/kotlin")
+                "architecture/granite/kotlin", "architecture/daughter/kotlin")
         }
     }
 

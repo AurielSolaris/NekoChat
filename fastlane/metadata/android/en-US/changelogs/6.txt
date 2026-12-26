@@ -1,0 +1,1 @@
+Added Daughter (EIM1), a 2.6 MB on-device Chinese poetry model. Find it in Settings → Download models, then send a line of Chinese text for the model to continue.

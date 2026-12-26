@@ -77,10 +77,18 @@ GenerateStats Engine::generate(const std::vector<int>& promptIn, int maxNew, con
     GenerateStats st;
     const int ctx = model_->contextLength();
     const int V = model_->shape().vocab;
+    const int retain = model_->retainedContextOnFull();
 
     std::vector<int> prompt = promptIn;
     if (prompt.empty()) prompt.push_back(tokenizer_.eosId() >= 0 ? tokenizer_.eosId() : 0);
-    if (int(prompt.size()) >= ctx) prompt.erase(prompt.begin(), prompt.end() - (ctx - 1));
+    if (retain > 0 && prompt.size() > size_t(ctx)) {
+        // Drop one stride each time a long prompt would have filled the window.
+        const size_t stride = ctx - retain;
+        const size_t drop = ((prompt.size() - ctx + stride - 1) / stride) * stride;
+        prompt.erase(prompt.begin(), prompt.begin() + drop);
+    } else if (retain == 0 && int(prompt.size()) >= ctx) {
+        prompt.erase(prompt.begin(), prompt.end() - (ctx - 1));
+    }
     st.promptTokens = int(prompt.size());
 
     // Reuse the cached prefix; at least one token must be re-run to obtain fresh logits.
@@ -130,8 +138,17 @@ GenerateStats Engine::generate(const std::vector<int>& promptIn, int maxNew, con
             if (!onText(piece)) { st.stopReason = 2; break; }
         }
         if (cancel_.load()) { st.stopReason = 2; break; }
-        if (int(cached_.size()) >= ctx) { st.stopReason = 3; break; }
+        const bool full = int(cached_.size()) >= ctx;
+        if (full && retain == 0) { st.stopReason = 3; break; }
         if (n + 1 == maxNew) break;  // no need to run the model for a token we will not sample
+        if (full) {
+            // Position biases are relative to the rebuilt window, so its cache must be recomputed.
+            cached_.erase(cached_.begin(), cached_.end() - retain);
+            for (int pos = 0; pos < retain; pos += Model::kMaxBatch) {
+                int count = std::min(retain - pos, Model::kMaxBatch);
+                model_->forward(cached_.data() + pos, count, pos, logits_.data());
+            }
+        }
         model_->forward(&next, 1, int(cached_.size()), logits_.data());
         cached_.push_back(next);
         cachedCount_.store(int(cached_.size()), std::memory_order_relaxed);
