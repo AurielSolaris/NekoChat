@@ -19,6 +19,11 @@
   <a href="https://ko-fi.com/aurielsolaris"><img src="https://storage.ko-fi.com/cdn/kofi2.png?v=3" alt="Support NekoChat on Ko-fi" height="54" align="middle"></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/AurielSolaris/NekoChat/releases/download/v0.2.2/app-release.apk">Download v0.2.2 APK</a> ·
+  <a href="https://github.com/AurielSolaris/NekoChat/releases/tag/v0.2.2">GitHub prerelease notes</a>
+</p>
+
 <table align="center">
   <tr>
     <td align="center"><img src="docs/screenshots/2-chats.png" alt="Chats list" width="200"><br><sub><b>Chats</b>: home screen</sub></td>
@@ -96,6 +101,7 @@ framework dependencies. It uses Vulkan, OpenGL ES or the CPU, whichever the devi
 - **Weight precision: FP16, FP8 or FP4** (*Settings → Weight precision*). Weights are quantized
   while the model loads, in blocks of 32 with one f16 scale each; FP8 checkpoints load directly.
   FP8 halves the memory with nearly identical answers; FP4 quarters it and is the fastest on the CPU.
+  Daughter uses FP32.
 - **Memory indicator:** Settings shows what the model occupies (weights, chat memory, buffers,
   whole app); the chat header shows backend, precision, speed and memory.
 - **Themes:** NekoChat **Rose** (default), NekoChat **Ocean** (Solarized Dark with pastel blues) and
@@ -127,6 +133,15 @@ framework dependencies. It uses Vulkan, OpenGL ES or the CPU, whichever the devi
 (`/sdcard/Android/data/app.auriel.realm.nekochat/files/models/`) and the model shows up in the
 model list when the download completes. Partial downloads live in `models/.downloads/` until every
 file is complete, so a half-downloaded model can never be selected.
+
+### Try Daughter (EIM1)
+
+1. In **Settings → Download models**, select **Daughter (EIM1)** (2.6 MB).
+2. Select Daughter as your model and send the start of a poem, such as `今夜的月`.
+
+Daughter continues the text of your latest message using a rolling 128-character window.
+It runs on the CPU with FP32 weights. To import it from a folder, use the checkpoint's
+`config.json` and `model.safetensors`. [Hugging Face model card](https://huggingface.co/Sauers/daughter-eim1)
 
 ### From a folder
 
@@ -165,6 +180,7 @@ engine-owned buffers while loading, so the descriptors are closed as soon as the
 | ReALM v0.1.0 (GPT-2 + `realm.json`, `realm-v1`) | ReALM's training format: `\nuser: …\nassistant:` per turn, no preamble, no BOS/EOS; newest 512 tokens kept | `\nuser:` or a blank line (replies may span lines) |
 | Qwen3 | ChatML (`<\|im_start\|>system/user/assistant`) with thinking disabled: the reply starts after an empty `<think></think>` block, as `apply_chat_template(enable_thinking=False)` renders it | `<\|im_end\|>` token |
 | Granite 4.0-H | Granite 4.0's template (`<\|start_of_role\|>role<\|end_of_role\|>text<\|end_of_text\|>`) with Neko's persona as the system message, no tools or documents | `<\|end_of_text\|>` token |
+| Daughter (EIM1) | Latest message as a poem prefix. NekoChat adds the opening `~` when needed. | Reply length limit or manual stop |
 
 Typed text can't inject control tokens: `<|` in user text is split before tokenizing.
 
@@ -221,7 +237,7 @@ app/
 │   │   ├── cpp/                 engine core
 │   │   │   ├── model.*          Model interface, backend selection, architecture factory
 │   │   │   ├── tensor_store.*   safetensors + torch zip/pickle loaders (mmap, zero copy)
-│   │   │   ├── tokenizer.*      byte-level BPE (GPT-2 and Qwen2 pre-tokenizers, hand-written)
+│   │   │   ├── tokenizer.*      byte-level BPE and Daughter's Unicode character vocabulary
 │   │   │   ├── cpu_ops.*        NEON kernels (f16 weights, f32 activations, f16 KV cache)
 │   │   │   ├── thread_pool.*    worker pool pinned to the performance cores
 │   │   │   ├── sampler.*        temperature / top-k / top-p / repetition penalty
@@ -240,10 +256,13 @@ app/
 │   ├── qwen3/
 │   │   ├── cpp/qwen3_model.*    Qwen3 forward pass (RMSNorm, GQA + q/k norm, RoPE, SwiGLU)
 │   │   └── kotlin/              Qwen3ChatFormat (ChatML, no-think)
-│   └── granite/
-│       ├── cpp/granite_model.*  Granite 4.0-H forward pass (Mamba2 + NoPE GQA hybrid, SwiGLU, muP
-│       │                        multipliers; recurrent state with restore points)
-│       └── kotlin/              GraniteChatFormat (role tags)
+│   ├── granite/
+│   │   ├── cpp/granite_model.*  Granite 4.0-H forward pass (Mamba2 + NoPE GQA hybrid, SwiGLU, muP
+│   │   │                        multipliers; recurrent state with restore points)
+│   │   └── kotlin/              GraniteChatFormat (role tags)
+│   └── daughter/
+│       ├── cpp/daughter_model.* Daughter forward pass (FP32, causal attention and character copying)
+│       └── kotlin/              DaughterChatFormat (poem prefix)
 ├── architecture/granite_speech/
 │   └── cpp/granite_speech_model.*  Granite Speech 5 CTC: log-mel + delta front end, conformer
 │                                   (block attention with Shaw positions, stride-2 subsampling,
@@ -324,7 +343,7 @@ without that cost:
 Requirements: Android SDK 36, NDK 28.2.13676358, CMake 3.22.1, JDK 17+.
 
 ```sh
-./gradlew assembleDebug
+bash gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -374,7 +393,7 @@ recipe can delete the committed `libaria2c.so` and rebuild it with `tools/build-
    keyPassword=your-key-password
    ```
 
-3. Build: `./gradlew assembleRelease`, which produces `app/build/outputs/apk/release/app-release.apk`.
+3. Run `bash gradlew assembleRelease` to build `app/build/outputs/apk/release/app-release.apk`.
    Without `keystore.properties`, release builds fall back to the debug key.
 
 To check a signature: `apksigner verify --print-certs app-release.apk` (from `build-tools`).
